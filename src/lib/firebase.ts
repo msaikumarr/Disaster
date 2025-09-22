@@ -16,5 +16,6 @@ const firebaseConfig = {
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
-export const analytics = getAnalytics(app);
+// Only initialize analytics on the client (browser)
+export const analytics = (typeof window !== "undefined") ? getAnalytics(app) : undefined;
 export const db = getFirestore(app);

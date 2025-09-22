@@ -8,6 +8,7 @@ import { SafePath } from "@/components/dashboard/SafePath";
 import CommunityHelp from "@/components/dashboard/CommunityHelp";
 import { SafetyIndex } from "@/components/dashboard/SafetyIndex";
 import { AlertsFeed } from "@/components/dashboard/AlertsFeed";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 import dynamic from "next/dynamic";
 
 // Dynamically import MyReports, SafetyCenter, and ProfileSettings if they exist
@@ -42,7 +43,23 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 
 
+
 export default function DashboardPage() {
+  // Alert banner state
+  const [latestAlert, setLatestAlert] = useState<any>(null);
+  const [alertLoading, setAlertLoading] = useState(true);
+  useEffect(() => {
+    const alertsQuery = query(collection(db, "alerts"), orderBy("timestamp", "desc"));
+    const unsub = onSnapshot(alertsQuery, (snapshot) => {
+      if (!snapshot.empty) {
+        setLatestAlert(snapshot.docs[0].data());
+      } else {
+        setLatestAlert(null);
+      }
+      setAlertLoading(false);
+    });
+    return () => unsub();
+  }, []);
   const [isClient, setIsClient] = useState(false);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -116,7 +133,25 @@ export default function DashboardPage() {
             Government of India
           </div>
         </div>
+
       </nav>
+      {/* Alert Banner Below Navbar */}
+      <div className="w-full">
+        {alertLoading ? null : latestAlert ? (
+          <div className="bg-red-600 text-white py-2 font-bold text-lg overflow-hidden relative">
+            <div
+              className="whitespace-nowrap animate-scroll px-2"
+              style={{ display: "inline-block", minWidth: "100%" }}
+            >
+              🚨 {latestAlert.title}: {latestAlert.content}
+            </div>
+          </div>
+        ) : (
+          <div className="bg-green-600 text-white py-2 font-bold text-lg text-center">
+            ✅ All Safe. No active alerts.
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-1 relative">
         {/* Hamburger Sidebar Overlay */}

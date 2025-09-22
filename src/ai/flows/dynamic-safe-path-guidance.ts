@@ -9,14 +9,14 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { helpCenters } from '@/lib/mock-data';
+
+
 
 const GetSafePathInputSchema = z.object({
-  currentLocation: z
-    .string()
-    .describe('The current GPS coordinates of the user.'),
+  currentLocation: z.string().describe('The current GPS coordinates of the user.'),
   disasterType: z.string().describe('The type of disaster occurring.'),
   disasterSeverity: z.string().describe('The severity of the disaster.'),
+  helpCenters: z.any().describe('Array of help centres to consider'),
 });
 export type GetSafePathInput = z.infer<typeof GetSafePathInputSchema>;
 
@@ -77,7 +77,7 @@ const getSafePathFlow = ai.defineFlow(
     outputSchema: GetSafePathOutputSchema,
   },
   async input => {
-    const {output} = await prompt({ ...input, helpCenters });
+    const {output} = await prompt({ ...input, helpCenters: input.helpCenters });
     return output!;
   }
 );

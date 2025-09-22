@@ -77,7 +77,7 @@ export default function LandingPage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-blue-800 text-blue-800 hover:bg-blue-50 px-8 py-4 text-lg font-semibold">
-                  <Link href="/admin/login">
+                  <Link href="/admin">
                     <ShieldCheck className="mr-2 h-5 w-5" />
                     Official Access
                   </Link>
@@ -173,7 +173,7 @@ export default function LandingPage() {
                 <div><Link href="#" className="hover:text-white">Disaster Guidelines</Link></div>
                 <div><Link href="#" className="hover:text-white">Safety Resources</Link></div>
                 <div><Link href="#" className="hover:text-white">Regional Offices</Link></div>
-              </div>
+              </div >
             </div>
             <div>
               <h4 className="font-semibold mb-4">Contact Information</h4>
