@@ -77,7 +77,7 @@ export default function LandingPage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-blue-800 text-blue-800 hover:bg-blue-50 px-8 py-4 text-lg font-semibold">
-                  <Link href="/admin">
+                  <Link href="/admin/login">
                     <ShieldCheck className="mr-2 h-5 w-5" />
                     Official Access
                   </Link>

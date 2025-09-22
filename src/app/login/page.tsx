@@ -54,13 +54,14 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      // Only check for admin login for Official Access
+      // First, check if the user is an admin
       const adminDocRef = doc(db, "admins", values.email);
       const adminDoc = await getDoc(adminDocRef);
 
       if (adminDoc.exists()) {
         // This is a potential admin, check password
-        if (values.password === "Sai@2006") {
+        const adminData = adminDoc.data();
+        if (adminData.password === values.password) {
           if (typeof window !== 'undefined') {
             localStorage.setItem('userEmail', values.email);
             localStorage.setItem('userType', 'admin');
@@ -73,14 +74,36 @@ export default function LoginPage() {
             description: "Please check your password and try again."
           });
         }
-      } else {
-        // Not an admin, show error and do not check users collection
-        toast({
-          variant: "destructive",
-          title: "Admin Access Only",
-          description: "This portal is for officials only. Please use the citizen login if you are not an admin."
-        });
+        return;
       }
+
+      // If not admin, check if the user is a citizen
+      const userDocRef = doc(db, "users", values.email);
+      const userDoc = await getDoc(userDocRef);
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        if (userData.password === values.password) {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('userEmail', values.email);
+            localStorage.setItem('userType', 'citizen');
+          }
+          router.push("/dashboard");
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Invalid Credentials",
+            description: "Please check your password and try again."
+          });
+        }
+        return;
+      }
+
+      // If not found in either collection
+      toast({
+        variant: "destructive",
+        title: "Account Not Found",
+        description: "No account found with this email. Please sign up first."
+      });
     } catch (error) {
       console.error("Error logging in:", error);
       toast({
